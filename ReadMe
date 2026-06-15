@@ -1,0 +1,1 @@
+Make sure to run this : "mvn clean install" to get your  class generated from avro
