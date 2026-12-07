@@ -28,11 +28,13 @@ services:
       - .docker/keycloak/realm:/opt/keycloak/data/import
     depends_on:
       - keycloak-mysql
+
   loki:
     image: grafana/loki:main
     command: [ '-config.file=/etc/loki/local-config.yaml' ]
     ports:
       - '3100:3100'
+
   prometheus:
     image: prom/prometheus:v2.46.0
     command:
@@ -42,6 +44,8 @@ services:
       - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports:
       - '9090:9090'
+
+
   tempo:
     image: grafana/tempo:2.2.2
     command: [ '-config.file=/etc/tempo.yml' ]
@@ -51,6 +55,7 @@ services:
     ports:
       - '3110:3100' # Tempo
       - '9411:9411' # zipkin
+
   grafana:
     image: grafana/grafana:10.1.0
     volumes:
