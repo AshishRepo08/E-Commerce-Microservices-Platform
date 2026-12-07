@@ -1,1 +1,132 @@
-Make sure to run this : "mvn clean install" to get your  class generated from avro
+The E-Commerce Microservices Platform is a Java-based learning project demonstrating an event-driven e-commerce system. It separates product catalog, inventory, order processing, notifications, and API routing into independent Spring Boot services.
+
+### Stack
+
+- **Languages:** Java 21
+- **Framework / runtime:** Spring Boot 3.x / 4.x, Spring Cloud 2025
+- **Databases:** MongoDB and MySQL
+- **Messaging:** Apache Kafka, Confluent Schema Registry, Apache Avro
+- **Security:** OAuth2 / Keycloak
+- **Documentation:** SpringDoc OpenAPI / Swagger UI
+- **Infrastructure:** Docker Compose, Flyway, Testcontainers
+- **Observability:** Actuator, Prometheus, Loki, Micrometer, Brave, Zipkin
+- **Notable libraries:** Spring Data JPA/MongoDB, Spring Kafka, Resilience4j, Lombok
+
+## How it’s organized
+
+```text
+api-gateway/             External API routing, OAuth2 security, Swagger aggregation
+product-service/         Product catalog backed by MongoDB
+inventory-service/       Stock availability backed by MySQL
+order-service/           Order creation, persistence, inventory checks, Kafka events
+notification-service/    Kafka consumer that sends order notifications by email
+Design.png               Architecture diagram
+Swagger Snapshot.png     Example Swagger UI screenshot
+ReadMe                   Original setup note
+```
+
+**How it fits together:** The API gateway exposes the platform on port `9000` and routes requests to the product, inventory, and order services. Orders are stored in MySQL and published to the `order-placed` Kafka topic using Avro serialization. The notification service consumes the event and sends an email.
+
+## How to run it
+
+### Prerequisites
+
+- Java 21
+- Maven or the included Maven wrappers
+- Docker and Docker Compose
+- MongoDB
+- Keycloak
+- Email SMTP credentials for notifications
+
+### 1. Start infrastructure
+
+The order-service Compose file starts MySQL, Kafka, ZooKeeper, Schema Registry, and Kafka UI:
+
+```bash
+cd order-service
+docker compose up -d
+```
+
+Important ports:
+
+| Component | Port |
+|---|---:|
+| MySQL | `3307` |
+| Kafka | `9092` |
+| Schema Registry | `8085` |
+| Kafka UI | `8086` |
+| API gateway | `9000` |
+| Product service | default Spring Boot port |
+| Inventory service | `8082` |
+| Order service | `8081` |
+| Notification service | `8083` |
+
+### 2. Generate Avro classes
+
+This is required before building the order and notification services:
+
+```bash
+cd order-service
+mvn clean install
+```
+
+```bash
+cd ../notification-service
+mvn clean install
+```
+
+On Windows, use `mvnw.cmd` instead of `mvn`.
+
+### 3. Start the services
+
+Run each service from a separate terminal:
+
+```bash
+cd api-gateway
+./mvnw spring-boot:run
+```
+
+```bash
+cd product-service
+./mvnw spring-boot:run
+```
+
+```bash
+cd inventory-service
+./mvnw spring-boot:run
+```
+
+```bash
+cd order-service
+./mvnw spring-boot:run
+```
+
+```bash
+cd notification-service
+./mvnw spring-boot:run
+```
+
+### 4. Open the interfaces
+
+- API gateway: `http://localhost:9000`
+- Swagger UI: `http://localhost:9000/swagger-ui.html`
+- Kafka UI: `http://localhost:8086`
+- Schema Registry: `http://localhost:8085`
+
+## Configuration notes
+
+The services currently contain local development credentials and endpoints in their `application.properties` files.
+
+Before deploying or publishing this repository:
+
+- Replace database passwords and SMTP credentials.
+- Use environment variables or Spring configuration files for secrets.
+- Configure the Keycloak issuer and Spring Boot route properties.
+- Use an externally managed MongoDB and MySQL instance for production.
+- Remove or rotate credentials already committed to the repository.
+
+## Try asking
+
+- “Which API routes does `api-gateway/src/main/resources/application.properties` expose?”
+- “How does `order-service` publish the Avro `order-placed` event?”
+- “How does `notification-service` consume and process that event?”
